@@ -42,3 +42,6 @@ desktop.ini
 *.tmp
 tmp/
 docs/.build/
+
+# --- Private drafts: never pushed to the public repository ------------------
+docs/drafts/
