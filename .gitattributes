@@ -1,0 +1,5 @@
+# Normalise line endings in the repository; Linux images and CI get LF, Windows scripts keep CRLF.
+* text=auto
+*.ps1 text eol=crlf
+*.png binary
+*.pdf binary

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Microservices Banking System · SENG 315 Group 1</title>
+  <meta name="description" content="Demo console of the SENG 315 Homework III Group 1 microservices banking system: accounts, transfers, fraud checks and live inter-service call traces.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M6 12.5 16 7l10 5.5V14H6zM8 15.5h3v8H8zm6.5 0h3v8h-3zm6.5 0h3v8h-3zM6 24.5h20V27H6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><path d="M6 12.5 16 7l10 5.5V14H6zM8 15.5h3v8H8zm6.5 0h3v8h-3zm6.5 0h3v8h-3zM6 24.5h20V27H6z" fill="currentColor"/></svg>
+      </span>
+      <div>
+        <h1 class="brand-title">Microservices Banking System</h1>
+        <p class="brand-subtitle">SENG 315 · Homework III · Group 1</p>
+      </div>
+    </div>
+
+    <form id="gateway-form" class="gateway-form" autocomplete="off">
+      <label class="gateway-label" for="gateway-url">API Gateway URL</label>
+      <div class="gateway-row">
+        <input id="gateway-url" name="gateway" type="url" required spellcheck="false" placeholder="http://localhost:8000">
+        <button type="submit" class="btn btn-primary">Connect</button>
+      </div>
+      <div class="gateway-presets" role="group" aria-label="Gateway presets">
+        <button type="button" class="chip" data-preset="local" aria-pressed="false">Local · localhost:8000</button>
+        <button type="button" class="chip" data-preset="deployed" aria-pressed="false">Deployed · Render</button>
+        <a id="gateway-docs" class="chip chip-link" href="http://localhost:8000/docs" target="_blank" rel="noopener noreferrer">Gateway Swagger UI ↗</a>
+      </div>
+    </form>
+  </header>
+
+  <section class="status-strip" aria-label="Microservice health">
+    <div class="status-overall" id="overall-status" role="status">
+      <span class="dot tone-info" aria-hidden="true"></span>Checking services…
+    </div>
+    <ul class="service-pills" id="service-pills"></ul>
+    <div class="status-tools">
+      <span class="muted small" id="status-checked"></span>
+      <label class="toggle"><input type="checkbox" id="auto-refresh" checked> Auto-refresh 10 s</label>
+      <button type="button" class="btn btn-ghost btn-small" id="refresh-now">Refresh</button>
+    </div>
+  </section>
+
+  <div class="banner banner-info" id="cold-start" role="status" hidden>
+    <strong>Waking up the deployed services…</strong>
+    Free Render instances sleep after 15 minutes without traffic, so the first request can take about a minute.
+  </div>
+  <div class="banner banner-error" id="gateway-banner" role="alert" hidden></div>
+
+  <main id="main" class="layout">
+    <!-- Panel 1 ------------------------------------------------------------------>
+    <section class="panel panel-accounts" aria-labelledby="accounts-heading">
+      <header class="panel-head">
+        <div>
+          <p class="panel-kicker">Panel 1 · Account Service</p>
+          <h2 id="accounts-heading">Accounts overview</h2>
+        </div>
+        <div class="panel-stats" id="accounts-summary"></div>
+      </header>
+      <p class="notice" id="accounts-notice" hidden></p>
+      <div class="table-wrap">
+        <table class="data-table" id="accounts-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Account holder</th>
+              <th scope="col">IBAN</th>
+              <th scope="col" class="num">Balance</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">Changing a status calls <code>PATCH /api/accounts/{id}/status</code>. Transfers touching a FROZEN or BLACKLISTED account are rejected by the Fraud-Checking Service.</p>
+
+      <details class="create-account" open>
+        <summary>Open a new account</summary>
+        <form id="create-account-form" class="form-grid" novalidate>
+          <div class="field">
+            <label for="owner-name">Owner name</label>
+            <input id="owner-name" name="owner_name" required minlength="3" maxlength="100" placeholder="e.g. Zeynep Arslan">
+          </div>
+          <div class="field">
+            <label for="national-id">National ID (T.C. Kimlik No)</label>
+            <div class="input-with-button">
+              <input id="national-id" name="national_id" required inputmode="numeric" maxlength="11" placeholder="11 digits" class="mono">
+              <button type="button" class="btn btn-ghost btn-small" id="generate-tckn" title="Fill in a random number with valid check digits">Generate</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="initial-deposit">Initial deposit (₺)</label>
+            <input id="initial-deposit" name="initial_deposit" type="number" min="0" max="1000000" step="0.01" value="1000.00">
+          </div>
+          <div class="field field-submit">
+            <button type="submit" class="btn btn-primary" data-busy-disable>Open account</button>
+          </div>
+        </form>
+        <div class="form-errors" id="create-errors" role="alert" hidden></div>
+      </details>
+    </section>
+
+    <!-- Panel 2 ------------------------------------------------------------------>
+    <section class="panel panel-ops" aria-labelledby="ops-heading">
+      <header class="panel-head">
+        <div>
+          <p class="panel-kicker">Panel 2 · Transaction Service</p>
+          <h2 id="ops-heading">Transfer, deposit, withdraw</h2>
+        </div>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Operation">
+        <button type="button" role="tab" id="tab-transfer" aria-controls="form-transfer" aria-selected="true">Transfer</button>
+        <button type="button" role="tab" id="tab-deposit" aria-controls="form-deposit" aria-selected="false" tabindex="-1">Deposit</button>
+        <button type="button" role="tab" id="tab-withdraw" aria-controls="form-withdraw" aria-selected="false" tabindex="-1">Withdraw</button>
+      </div>
+
+      <form id="form-transfer" class="op-form" role="tabpanel" aria-labelledby="tab-transfer">
+        <div class="field">
+          <label for="transfer-from">From account</label>
+          <select id="transfer-from" name="from" data-accounts data-default="1" required></select>
+        </div>
+        <div class="field">
+          <label for="transfer-to">To account</label>
+          <select id="transfer-to" name="to" data-accounts data-default="2" required></select>
+        </div>
+        <div class="field">
+          <label for="transfer-amount">Amount (₺)</label>
+          <input id="transfer-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" value="1250.00" required>
+        </div>
+        <div class="field">
+          <label for="transfer-description">Description <span class="optional">optional</span></label>
+          <input id="transfer-description" name="description" maxlength="140" placeholder="e.g. Rent">
+        </div>
+        <label class="check full">
+          <input type="checkbox" name="simulate">
+          <span>Simulate a failure of the CREDIT step: the saga reverses the debit with a compensating refund (sends <code>X-Simulate-Failure: credit</code>)</span>
+        </label>
+        <div class="full">
+          <button type="submit" class="btn btn-primary btn-block" data-busy-disable>Send transfer</button>
+        </div>
+      </form>
+
+      <form id="form-deposit" class="op-form" role="tabpanel" aria-labelledby="tab-deposit" hidden>
+        <div class="field">
+          <label for="deposit-account">Account</label>
+          <select id="deposit-account" name="account" data-accounts data-default="1" required></select>
+        </div>
+        <div class="field">
+          <label for="deposit-amount">Amount (₺)</label>
+          <input id="deposit-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" value="500.00" required>
+        </div>
+        <div class="field full">
+          <label for="deposit-description">Description <span class="optional">optional</span></label>
+          <input id="deposit-description" name="description" maxlength="140" placeholder="e.g. ATM cash deposit">
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary btn-block" data-busy-disable>Deposit</button>
+        </div>
+      </form>
+
+      <form id="form-withdraw" class="op-form" role="tabpanel" aria-labelledby="tab-withdraw" hidden>
+        <div class="field">
+          <label for="withdraw-account">Account</label>
+          <select id="withdraw-account" name="account" data-accounts data-default="2" required></select>
+        </div>
+        <div class="field">
+          <label for="withdraw-amount">Amount (₺)</label>
+          <input id="withdraw-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" value="200.00" required>
+        </div>
+        <div class="field full">
+          <label for="withdraw-description">Description <span class="optional">optional</span></label>
+          <input id="withdraw-description" name="description" maxlength="140" placeholder="e.g. ATM withdrawal">
+        </div>
+        <div class="full">
+          <button type="submit" class="btn btn-primary btn-block" data-busy-disable>Withdraw</button>
+        </div>
+      </form>
+
+      <div class="scenarios">
+        <h3>Demo scenarios</h3>
+        <p class="hint">One click each, using the seeded accounts. The result opens in the call trace inspector.</p>
+        <ul class="scenario-list" id="scenario-list"></ul>
+      </div>
+    </section>
+
+    <!-- Panel 3 ------------------------------------------------------------------>
+    <section class="panel panel-trace" id="panel-trace" aria-labelledby="trace-heading">
+      <header class="panel-head">
+        <div>
+          <p class="panel-kicker">Panel 3 · Live microservice call trace</p>
+          <h2 id="trace-heading">Call trace inspector</h2>
+        </div>
+        <ul class="legend" aria-label="Colour legend">
+          <li><span class="swatch svc-gateway"></span>API Gateway</li>
+          <li><span class="swatch svc-transaction"></span>Transaction Service</li>
+          <li><span class="swatch svc-account"></span>Account Service</li>
+          <li><span class="swatch svc-fraud"></span>Fraud-Checking Service</li>
+        </ul>
+      </header>
+      <div id="trace-view" class="trace-view" aria-live="polite"></div>
+    </section>
+
+    <!-- Panel 4 ------------------------------------------------------------------>
+    <section class="panel panel-history" aria-labelledby="history-heading">
+      <header class="panel-head">
+        <div>
+          <p class="panel-kicker">Panel 4 · Transaction Service + Fraud-Checking Service</p>
+          <h2 id="history-heading">Transaction history and fraud audit log</h2>
+        </div>
+      </header>
+      <div class="split">
+        <div class="split-col">
+          <h3>Transactions <span class="db-tag">transaction_db</span> <span class="count" id="tx-count"></span></h3>
+          <p class="notice" id="tx-notice" hidden></p>
+          <div class="table-wrap scroll-y">
+            <table class="data-table" id="tx-table">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Reference</th>
+                  <th scope="col">Route</th>
+                  <th scope="col" class="num">Amount</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tx-body"></tbody>
+            </table>
+          </div>
+          <p class="hint">Click a row to replay its stored service trace in Panel 3.</p>
+        </div>
+        <div class="split-col">
+          <h3>Fraud audit log <span class="db-tag">fraud_db</span> <span class="count" id="fraud-count"></span></h3>
+          <p class="notice" id="fraud-notice" hidden></p>
+          <div class="table-wrap scroll-y">
+            <table class="data-table" id="fraud-table">
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Transaction</th>
+                  <th scope="col" class="num">Amount</th>
+                  <th scope="col">Decision</th>
+                  <th scope="col">Risk</th>
+                  <th scope="col">Reason</th>
+                </tr>
+              </thead>
+              <tbody id="fraud-body"></tbody>
+            </table>
+          </div>
+          <p class="hint">Every evaluation is written to the Fraud-Checking Service's own database, approved or not.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    SENG 315 Software Architectures · Homework III · Group 1 · Microservices architectural pattern.
+    Four independently deployable services, one database per service; this page only talks to the API Gateway.
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+### SENG 315 - Homework III - Group 1 - Microservices Banking System
+###
+### Open this file in VS Code with the "REST Client" extension (humao.rest-client) and click
+### "Send Request" above any request. Variables come from .vscode/settings.json:
+###   $shared (default) -> local services   |   "render" environment -> deployed services
+### Switch with Ctrl+Alt+E ("Rest Client: Switch Environment").
+
+# =====================================================================================
+# 1. System overview (API Gateway)
+# =====================================================================================
+
+### 1.1 Live status of every microservice (concurrent /health probes)
+GET {{gateway}}/api/system/status
+
+### 1.2 Health endpoints of each independent service
+GET {{account}}/health
+
+###
+GET {{transaction}}/health
+
+###
+GET {{fraud}}/health
+
+
+# =====================================================================================
+# 2. Account Service (through the gateway)
+# =====================================================================================
+
+### 2.1 List all accounts (4 demo accounts are seeded on first start)
+GET {{gateway}}/api/accounts
+
+### 2.2 Only blacklisted accounts
+GET {{gateway}}/api/accounts?status=BLACKLISTED
+
+### 2.3 Open a new account (valid T.C. Kimlik No)
+# @name newAccount
+POST {{gateway}}/api/accounts
+Content-Type: application/json
+
+{
+  "owner_name": "Zeynep Arslan",
+  "national_id": "47261983000",
+  "initial_deposit": "5000.00"
+}
+
+### 2.4 Read the account that was just created
+GET {{gateway}}/api/accounts/{{newAccount.response.body.$.id}}
+
+### 2.5 Freeze account 2 (afterwards every transfer touching it is rejected by the Fraud Service)
+PATCH {{gateway}}/api/accounts/2/status
+Content-Type: application/json
+
+{
+  "status": "FROZEN",
+  "reason": "Customer reported a lost card"
+}
+
+### 2.6 Re-activate account 2
+PATCH {{gateway}}/api/accounts/2/status
+Content-Type: application/json
+
+{
+  "status": "ACTIVE"
+}
+
+
+# =====================================================================================
+# 3. Transaction Service: the transfer saga
+# =====================================================================================
+
+### 3.1 Successful transfer: Gateway -> Transaction -> Account (x2) -> Fraud -> Account (debit, credit)
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+X-Request-ID: demo-transfer-001
+
+{
+  "from_account_id": 1,
+  "to_account_id": 2,
+  "amount": "1250.00",
+  "description": "Rent - December"
+}
+
+### 3.2 Deposit (recorded as a DEPOSIT transaction)
+POST {{gateway}}/api/transactions/deposit
+Content-Type: application/json
+
+{
+  "account_id": 2,
+  "amount": "500.00",
+  "description": "ATM cash deposit"
+}
+
+### 3.3 Withdraw
+POST {{gateway}}/api/transactions/withdraw
+Content-Type: application/json
+
+{
+  "account_id": 2,
+  "amount": "200.00"
+}
+
+### 3.4 Transaction history (newest first, each entry contains its stored service trace)
+GET {{gateway}}/api/transactions?limit=10
+
+
+# =====================================================================================
+# 4. Fraud-Checking Service
+# =====================================================================================
+
+### 4.1 Fraud audit log (latest decisions)
+GET {{gateway}}/api/fraud/logs?limit=10
+
+### 4.2 Active rules and thresholds
+GET {{gateway}}/api/fraud/rules
+
+### 4.3 Direct evaluation: Rule 4 (amount <= 0) -> REJECTED, INVALID_AMOUNT, risk 100
+POST {{fraud}}/api/fraud/evaluate
+Content-Type: application/json
+
+{
+  "transaction_ref": "MANUAL-TEST-1",
+  "from_account_id": 1,
+  "to_account_id": 2,
+  "amount": "-250.00",
+  "from_account_status": "ACTIVE",
+  "to_account_status": "ACTIVE"
+}
+
+
+# =====================================================================================
+# 5. Error scenarios (each returns a clean JSON error envelope)
+# =====================================================================================
+
+### 5.1 Rule 1: amount > 50,000 TRY -> 422 FRAUD_REJECTED (AMOUNT_EXCEEDS_50000_LIMIT)
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 3,
+  "to_account_id": 2,
+  "amount": "60000.00"
+}
+
+### 5.2 Rule 3: destination is BLACKLISTED -> 422 FRAUD_REJECTED (BLACKLISTED_OR_FROZEN_ACCOUNT)
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 1,
+  "to_account_id": 4,
+  "amount": "500.00"
+}
+
+### 5.3 Rule 2 (velocity): send this request 4 times within 60 s -> the 4th is REJECTED_FRAUD
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 2,
+  "to_account_id": 1,
+  "amount": "10.00"
+}
+
+### 5.4 Insufficient funds -> 422 INSUFFICIENT_FUNDS (stored as FAILED_INSUFFICIENT_FUNDS)
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 2,
+  "to_account_id": 1,
+  "amount": "45000.00"
+}
+
+### 5.5 Same source and destination -> 422 SAME_ACCOUNT_TRANSFER
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 1,
+  "to_account_id": 1,
+  "amount": "10.00"
+}
+
+### 5.6 Unknown account -> 404 ACCOUNT_NOT_FOUND
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 1,
+  "to_account_id": 999,
+  "amount": "10.00"
+}
+
+### 5.7 Invalid input: negative amount -> 422 VALIDATION_ERROR (rejected before any service call)
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "from_account_id": 1,
+  "to_account_id": 2,
+  "amount": "-5"
+}
+
+### 5.8 Invalid national ID checksum -> 422 VALIDATION_ERROR
+POST {{gateway}}/api/accounts
+Content-Type: application/json
+
+{
+  "owner_name": "Test User",
+  "national_id": "12345678901"
+}
+
+### 5.9 Saga compensation: the CREDIT step is dropped, the DEBIT is refunded -> 503 CREDIT_FAILED_COMPENSATED
+POST {{gateway}}/api/transactions/transfer
+Content-Type: application/json
+X-Simulate-Failure: credit
+
+{
+  "from_account_id": 3,
+  "to_account_id": 1,
+  "amount": "100.00"
+}
+
+### 5.10 Internal endpoint through the gateway -> 404 ROUTE_NOT_EXPOSED
+POST {{gateway}}/api/accounts/1/internal-transfer-adjust
+Content-Type: application/json
+
+{
+  "operation": "CREDIT",
+  "amount": "1000000.00",
+  "transaction_ref": "TX-HACK-0001"
+}
+
+### 5.11 Internal endpoint called directly without the key -> 401 INTERNAL_AUTH_REQUIRED
+POST {{account}}/api/accounts/1/internal-transfer-adjust
+Content-Type: application/json
+
+{
+  "operation": "CREDIT",
+  "amount": "1000.00",
+  "transaction_ref": "TX-HACK-0002"
+}
+
+### 5.12 Fault isolation: stop the fraud service first (close its window or
+###      "docker compose stop fraud-service"), then call -> 503 SERVICE_UNAVAILABLE from the gateway
+GET {{gateway}}/api/fraud/logs
+
+### 5.13 ...while the other services keep answering normally
+GET {{gateway}}/api/accounts

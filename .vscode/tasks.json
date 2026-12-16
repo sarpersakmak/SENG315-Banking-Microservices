@@ -1,0 +1,55 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Banking: start all services (run_local.ps1)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\run_local.ps1"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Banking: start all services on PostgreSQL :5434",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\run_local.ps1", "-Database", "postgres"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Banking: stop all services",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\run_local.ps1", "-Stop"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Banking: run tests (pytest -v)",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "pytest", "-v"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: compose up (full stack)",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "up", "--build", "-d"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: compose down",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "down"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Docs: build report + presentation PDFs",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\docs\\build-pdfs.ps1"],
+      "problemMatcher": []
+    }
+  ]
+}
