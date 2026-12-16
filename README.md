@@ -128,8 +128,7 @@ caller in the same pull request (e.g. the Account Service and the Transaction Se
 
 ## Deployment (free tier): Neon + Render + GitHub Pages
 
-Push the repository to GitHub first, e.g. `https://github.com/sarpersakmak/SENG315-Banking-Microservices`
-(placeholder: use your real repository URL).
+Repository: https://github.com/sarpersakmak/SENG315-Banking-Microservices (public).
 
 ### 1. Databases on Neon.tech
 
