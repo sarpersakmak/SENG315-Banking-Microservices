@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Group 1 · Homework III · Project Report</title>
+<!--
+  REPORT SCAFFOLD. Assignment note 13: "you must not rely on AI tools when preparing your report.
+  The report must be written based on your own work and understanding."
+  This file therefore contains only the structure and facts taken directly from the project (cover data,
+  diagram, code excerpts, test results, configuration, reference list). Every yellow box marked
+  "Write in your own words" must be replaced by text the group writes itself. Then delete the boxes and the
+  notice at the top, and rebuild the PDF with:  powershell -ExecutionPolicy Bypass -File .\docs\build-pdfs.ps1
+-->
+<style>
+  @page {
+    size: A4; margin: 18mm 17mm 18mm 17mm;
+    @bottom-center { content: "SENG 315 · Homework III · Group 1  —  page " counter(page); font: 8.5pt "Segoe UI", Arial, sans-serif; color: #64748b; }
+  }
+  :root { --text: #0f172a; --text-2: #334155; --text-3: #64748b; --border: #d6dde6; --accent: #1d4ed8; --mono: "Cascadia Mono", Consolas, monospace; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: var(--text); }
+  @media screen { body { max-width: 210mm; margin: 24px auto; padding: 18mm 17mm; box-shadow: 0 4px 24px rgba(0,0,0,.12); } html { background: #e5e7eb; } }
+
+  h1 { font-size: 21pt; margin: 0 0 2pt; letter-spacing: -.01em; }
+  h2 { font-size: 13.5pt; margin: 16pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid var(--accent); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  code { font-family: var(--mono); font-size: 9pt; background: #f1f5f9; padding: 0 3pt; border-radius: 3pt; }
+  .muted { color: var(--text-3); }
+
+  .cover { border: 1pt solid var(--border); border-top: 5pt solid var(--accent); border-radius: 6pt; padding: 12pt 14pt; margin-bottom: 10pt; }
+  .cover .course { font-size: 10pt; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 0.75pt solid var(--border); padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 650; }
+  tr { break-inside: avoid; }
+  .meta td:first-child { width: 28%; font-weight: 600; background: #f8fafc; }
+  .placeholder { background: #fef3c7; color: #92400e; font-weight: 600; padding: 0 3pt; border-radius: 2pt; }
+
+  .notice { border: 1.5pt solid #b91c1c; background: #fef2f2; color: #7f1d1d; border-radius: 6pt; padding: 8pt 11pt; font-size: 9.5pt; margin-bottom: 10pt; }
+  .write { border: 1.2pt dashed #d97706; background: #fffbeb; border-radius: 5pt; padding: 7pt 10pt; margin: 6pt 0 8pt; font-size: 9.5pt; color: #78350f; break-inside: avoid; }
+  .write b:first-child { display: block; color: #92400e; margin-bottom: 2pt; }
+  .write ul { margin: 2pt 0 0; }
+
+  figure { margin: 6pt 0 10pt; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 0.75pt solid var(--border); border-radius: 4pt; }
+  figcaption { font-size: 9pt; color: var(--text-3); margin-top: 3pt; text-align: center; }
+  .shot-placeholder { height: 62mm; border: 1.5pt dashed #94a3b8; border-radius: 6pt; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #475569; background: #f8fafc; text-align: center; }
+
+  pre { margin: 3pt 0 2pt; padding: 7pt 9pt; font: 8.3pt/1.42 var(--mono); background: #f8fafc; border: 0.75pt solid var(--border); border-left: 3pt solid var(--accent); border-radius: 4pt; white-space: pre-wrap; break-inside: avoid; }
+  .snippet-title { font-size: 9pt; font-weight: 650; margin: 8pt 0 0; color: var(--text-2); break-after: avoid; page-break-after: avoid; }
+  .snippet-title span { font-family: var(--mono); font-weight: 400; color: var(--text-3); }
+  .pass { color: #15803d; font-weight: 700; }
+  .refs li { margin-bottom: 3pt; font-size: 9.5pt; }
+  .refs { list-style: none; padding-left: 0; }
+</style>
+</head>
+<body>
+
+<div class="notice">
+  <b>Scaffold: not ready to submit.</b> Under assignment note 13 the report must be written by the group, not by an AI tool.
+  This document only provides the structure and project facts. Replace every yellow “Write in your own words” box
+  with your own text, then delete the boxes and this notice before building the final PDF.
+</div>
+
+<div class="cover">
+  <div class="course">SENG 315 - Software Architectures, Fall 2026</div>
+  <h1>Microservices Banking System: Project Report</h1>
+  <table class="meta">
+    <tr><td>Assignment</td><td>Homework III - Architectural Patterns: Microservices</td></tr>
+    <tr><td>Group</td><td>Group 1</td></tr>
+    <tr><td>Section</td><td><span class="placeholder">[Section Number]</span></td></tr>
+    <tr><td>Members</td><td>Sarper Sakmak (14008175400)<br>Meriç Kılıç (10129195570)<br>Zeynep Tuna Tosun (15658006168)</td></tr>
+  </table>
+</div>
+
+<!-- ======================================================================= 1 -->
+<h2>1. Project Overview</h2>
+<div class="write">
+  <b>Write in your own words (≈ ½ page)</b>
+  Purpose and objectives of the project; the banking scenario; the main functionalities. Facts you can draw on:
+  <ul>
+    <li>Open accounts (TR IBAN generated, T.C. Kimlik No checksum validated, ID masked in responses); change status ACTIVE / FROZEN / BLACKLISTED.</li>
+    <li>Deposit, withdraw and transfer; every transfer is checked by the Fraud-Checking Service before money moves.</li>
+    <li>Transaction history with the stored inter-service trace; fraud audit log; live status of all services.</li>
+  </ul>
+</div>
+
+<!-- ======================================================================= 2 -->
+<h2>2. Individual Contributions</h2>
+<table>
+  <tr><th style="width:24%">Member</th><th style="width:30%">Responsibility / owned components</th><th>Contribution (write your own description)</th></tr>
+  <tr><td>Sarper Sakmak<br><span class="muted">14008175400</span></td><td>Account Service, API Gateway &amp; Frontend UI<br><code>services/account-service</code>, <code>services/api-gateway</code>, <code>frontend/</code></td><td><span class="placeholder">[written by Sarper]</span></td></tr>
+  <tr><td>Meriç Kılıç<br><span class="muted">10129195570</span></td><td>Transaction Service &amp; Inter-Service Orchestration<br><code>services/transaction-service</code></td><td><span class="placeholder">[written by Meriç]</span></td></tr>
+  <tr><td>Zeynep Tuna Tosun<br><span class="muted">15658006168</span></td><td>Fraud-Checking Service &amp; Validation/Testing<br><code>services/fraud-service</code>, <code>tests/</code></td><td><span class="placeholder">[written by Zeynep]</span></td></tr>
+</table>
+
+<!-- ======================================================================= 3 -->
+<h2>3. Repository URL</h2>
+<p><span class="placeholder">PLACEHOLDER, replace with the real repository:</span> <code>https://github.com/sarpersakmak/SENG315-Banking-Microservices</code></p>
+<p class="muted">Branches: <code>main</code>, <code>feat/account-gateway-ui</code>, <code>feat/transaction-service</code>, <code>feat/fraud-service</code>.</p>
+
+<!-- ======================================================================= 4 -->
+<h2>4. System Requirements</h2>
+<div class="write">
+  <b>Write in your own words</b>
+  State each requirement in the second column. The third column shows where the project implements it (for traceability).
+</div>
+<table>
+  <tr><th style="width:9%">ID</th><th style="width:47%">Requirement (your wording)</th><th>Implemented by</th></tr>
+  <tr><td>FR1</td><td></td><td>Account Service · <code>POST /api/accounts</code></td></tr>
+  <tr><td>FR2</td><td></td><td>Account Service · <code>PATCH /api/accounts/{id}/status</code></td></tr>
+  <tr><td>FR3</td><td></td><td>Transaction Service · <code>POST /api/transactions/deposit</code>, <code>/withdraw</code></td></tr>
+  <tr><td>FR4</td><td></td><td>Transaction Service · <code>POST /api/transactions/transfer</code> (saga)</td></tr>
+  <tr><td>FR5</td><td></td><td>Fraud-Checking Service · <code>POST /api/fraud/evaluate</code> (4 rules)</td></tr>
+  <tr><td>FR6</td><td></td><td><code>GET /api/transactions</code>, <code>GET /api/fraud/logs</code>, web UI Panel 4</td></tr>
+  <tr><td>NFR1</td><td></td><td>Separate Docker image + Render service per microservice</td></tr>
+  <tr><td>NFR2</td><td></td><td>Database-per-service: <code>account_db</code>, <code>transaction_db</code>, <code>fraud_db</code>, one owner role each</td></tr>
+  <tr><td>NFR3</td><td></td><td>API Gateway 503 handling, fail-closed fraud check, saga compensation</td></tr>
+  <tr><td>NFR4</td><td></td><td>Decimal money, row locks, idempotent ledger references</td></tr>
+  <tr><td>NFR5</td><td></td><td>Swagger UI per service, <code>/health</code>, <code>X-Request-ID</code>, <code>service_trace</code></td></tr>
+</table>
+
+<!-- ======================================================================= 5 -->
+<h2>5. Architectural Pattern</h2>
+<div class="write">
+  <b>Write in your own words (≈ 1 page, with in-text citations)</b>
+  Explain the core principles of the Microservices pattern (independent deployability, database-per-service,
+  loose coupling, fault isolation) and why the pattern suits a banking system. Also discuss its drawbacks, e.g. no
+  cross-service ACID transaction, which is why transfers use a saga. Suggested sources: definition [1]; design and
+  deployment [2]; database-per-service, API gateway and saga patterns [3]; the original saga concept [4];
+  stability patterns such as fail-fast [5]; overview of the field [6].
+</div>
+
+<!-- ======================================================================= 6 -->
+<h2>6. System Architecture</h2>
+<figure>
+  <img src="assets/architecture.svg" alt="System architecture diagram">
+  <figcaption>Figure 1. Deployment and communication view. Connectors: REST/HTTP JSON (public, via gateway), REST/HTTP JSON (service-to-service), SQL/TCP (own database only). Numbers show the order of a transfer.</figcaption>
+</figure>
+<div class="write">
+  <b>Write in your own words</b>
+  Describe each component and connector in Figure 1 and walk through the numbered transfer flow (1–6).
+</div>
+
+<!-- ======================================================================= 7 -->
+<h2>7. Implementation Details</h2>
+<p class="muted">Stack: Python 3.14, FastAPI, SQLAlchemy 2.1, httpx (async), PostgreSQL 16 / SQLite, Docker. Excerpts are copied from the repository; “…” marks omitted lines.</p>
+
+<p class="snippet-title">Listing 1. Account Service: atomic, idempotent balance change <span>services/account-service/account_service/service.py</span></p>
+<pre>def change_balance(session, account_id, entry_type, amount, reference) -> BalanceChange:
+    """Apply one ledger entry atomically: lock row -> idempotency check -> rules -> update."""
+    account = _lock(session, account_id)          # SELECT ... FOR UPDATE
+
+    replay = _find_entry(session, account_id, reference, entry_type)
+    if replay is not None:
+        session.commit()  # release the lock: an operation is never applied twice
+        ...
+    _check_business_rules(session, account, entry_type, amount, reference)
+    change = apply_entry(session, account, entry_type, amount, reference)
+    session.commit()
+    return change</pre>
+<div class="write"><b>Write in your own words</b>Explain the database isolation of the Account Service and why balance changes are locked and idempotent.</div>
+
+<p class="snippet-title">Listing 2. Transaction Service: saga orchestration over REST <span>services/transaction-service/transaction_service/orchestrator.py</span></p>
+<pre># Step 3: Fraud-Checking Service (fail-closed)
+try:
+    verdict = await self._fraud.evaluate(
+        transaction_ref=tx.reference_code, source=source, destination=destination, amount=request.amount
+    )
+except DownstreamUnavailableError as exc:
+    return await self._unavailable(tx, exc, "Transfers are never executed without a fraud check.")
+...
+if verdict.body.get("decision") != "APPROVED":
+    return await self._finish(tx, 422, TransactionStatus.REJECTED_FRAUD, "FRAUD_REJECTED", ...)
+
+# Step 4: DEBIT the source account
+debit = await self._accounts.adjust(request.from_account_id, "DEBIT", request.amount, tx.reference_code)
+...
+# Step 5: CREDIT the destination account, compensating on failure
+credit_failure = await self._credit(request, tx.reference_code, simulate_credit_failure)
+if credit_failure is not None:
+    return await self._compensate(tx, request, credit_failure)</pre>
+<div class="write"><b>Write in your own words</b>Explain the inter-service REST orchestration, the fail-closed fraud check and the compensating refund.</div>
+
+<p class="snippet-title">Listing 3. Fraud-Checking Service: rule engine <span>services/fraud-service/fraud_service/rules.py</span></p>
+<pre>class HighAmountRule(FraudRule):
+    risk_score = 90
+
+    def __init__(self, limit: Decimal) -> None:
+        self.limit = limit
+        self.code = f"AMOUNT_EXCEEDS_{limit:.0f}_LIMIT"  # AMOUNT_EXCEEDS_50000_LIMIT by default
+
+    def check(self, ctx: TransferContext) -> RuleViolation | None:
+        if ctx.amount > self.limit:
+            return self.violation(f"Amount {ctx.amount:,.2f} TRY exceeds the {self.limit:,.0f} TRY single-transfer limit")
+        return None
+...
+    def evaluate(self, ctx: TransferContext) -> FraudVerdict:
+        violations = [violation for rule in self.rules if (violation := rule.check(ctx)) is not None]
+        if violations:
+            primary = max(violations, key=lambda violation: violation.risk_score)
+            return FraudVerdict(decision="REJECTED", risk_score=primary.risk_score, reason=primary.code, ...)
+        return FraudVerdict("APPROVED", self._baseline_risk(ctx), "ALL_CHECKS_PASSED", "No fraud rule was triggered")</pre>
+<div class="write"><b>Write in your own words</b>Explain the four rules, the risk scores and why every decision is audited in <code>fraud_db</code>.</div>
+
+<p class="snippet-title">Listing 4. API Gateway: routing with fault isolation <span>services/api-gateway/api_gateway/proxy.py</span></p>
+<pre>if is_internal_path(subpath):
+    raise ServiceError(404, "ROUTE_NOT_EXPOSED", "Internal service-to-service endpoints are not exposed ...")
+...
+try:
+    upstream_response = await request.app.state.http.request(
+        request.method, target, params=list(request.query_params.multi_items()),
+        content=body, headers=headers, timeout=settings.proxy_timeout_seconds,
+    )
+except httpx.TimeoutException:
+    return service_unavailable(request, upstream, "UPSTREAM_TIMEOUT", ...)
+except httpx.RequestError as exc:
+    return service_unavailable(request, upstream, "SERVICE_UNAVAILABLE", ...)</pre>
+<div class="write"><b>Write in your own words</b>Explain how the gateway isolates failures and why internal endpoints are hidden.</div>
+
+<!-- ======================================================================= 8 -->
+<h2>8. User Interface</h2>
+<div class="shot-placeholder">[INSERT LIVE UI &amp; SWAGGER UI SCREENSHOTS HERE]</div>
+<p class="muted">Ready-made screenshots: <code>docs/assets/ui-overview.png</code>, <code>ui-trace.png</code>, <code>ui-history.png</code>, <code>swagger-account.png</code>.</p>
+<div class="write">
+  <b>Write in your own words</b>
+  Explain the four UI panels (1 Accounts overview + create, 2 Transfer / Deposit / Withdraw, 3 Live call trace
+  inspector, 4 Transaction history + fraud audit log), the status bar, and the Swagger UI each service serves at <code>/docs</code>.
+</div>
+
+<!-- ======================================================================= 9 -->
+<h2>9. Sample Scenario / Workflow</h2>
+<p>Recorded trace of a transfer of 1,250.00 TRY from account #1 to #2 (local run, reference <code>TX-20261216-2169DC</code>):</p>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:33%">Hop</th><th>Call</th><th style="width:21%">Result</th><th style="width:10%">Latency</th></tr>
+  <tr><td>1</td><td>Browser → API Gateway</td><td><code>POST /api/transactions/transfer</code></td><td>201</td><td>75 ms</td></tr>
+  <tr><td>2</td><td>API Gateway → Transaction Service</td><td><code>POST /api/transactions/transfer</code></td><td>201 COMPLETED</td><td>61 ms</td></tr>
+  <tr><td>3</td><td>Transaction → Account Service</td><td><code>GET /api/accounts/1</code></td><td>200 ACTIVE</td><td>7.7 ms</td></tr>
+  <tr><td>4</td><td>Transaction → Account Service</td><td><code>GET /api/accounts/2</code></td><td>200 ACTIVE</td><td>23 ms</td></tr>
+  <tr><td>5</td><td>Transaction → Fraud-Checking Service</td><td><code>POST /api/fraud/evaluate</code></td><td>200 APPROVED (risk 16)</td><td>12 ms</td></tr>
+  <tr><td>6</td><td>Transaction → Account Service</td><td><code>POST /api/accounts/1/internal-transfer-adjust</code> DEBIT</td><td>200 OK</td><td>9.3 ms</td></tr>
+  <tr><td>7</td><td>Transaction → Account Service</td><td><code>POST /api/accounts/2/internal-transfer-adjust</code> CREDIT</td><td>200 OK</td><td>9.3 ms</td></tr>
+</table>
+<p>Fraud rejection (60,000.00 TRY from #3 to #2): hops 1–5 run as above, the Fraud-Checking Service answers
+<code>REJECTED · AMOUNT_EXCEEDS_50000_LIMIT · risk 90</code>, the gateway returns <code>422 FRAUD_REJECTED</code>, the
+transaction is stored as <code>REJECTED_FRAUD</code>, and no DEBIT/CREDIT call is made.</p>
+<p>Demo video: <code>Group-1_Demo_Video.mp4</code> <span class="placeholder">[record and attach]</span></p>
+<div class="write"><b>Write in your own words</b>Describe the scenario step by step from the user's point of view, then the fraud rejection.</div>
+
+<!-- ======================================================================= 10 -->
+<h2>10. Testing and Validation</h2>
+<p>Automated suite: <code>pytest -v</code>, run on 16 December 2026 (Python 3.14.0, Windows 11). Result: <span class="pass">79 passed, 0 failed</span>.
+The tests start all four services in-process and connect them with an in-memory HTTP transport, so the real inter-service calls are exercised.</p>
+<table>
+  <tr><th>Test module</th><th style="width:44%">Scope</th><th style="width:10%">Tests</th><th style="width:12%">Result</th></tr>
+  <tr><td><code>test_account_service.py</code></td><td>account CRUD, validation, balance rules, internal key, idempotency, concurrency</td><td>26</td><td class="pass">26 passed</td></tr>
+  <tr><td><code>test_fraud_service.py</code></td><td>rules 1–4 incl. boundaries, audit log, rule engine</td><td>18</td><td class="pass">18 passed</td></tr>
+  <tr><td><code>test_transaction_service.py</code></td><td>end-to-end saga, fraud persistence, compensation, downstream failures</td><td>21</td><td class="pass">21 passed</td></tr>
+  <tr><td><code>test_api_gateway.py</code></td><td>routing, internal paths, system status, 503 / timeout, CORS</td><td>14</td><td class="pass">14 passed</td></tr>
+</table>
+<table>
+  <tr><th style="width:35%">Scenario (test)</th><th>Expected</th><th style="width:12%">Actual</th></tr>
+  <tr><td>Transfer 60,000 TRY<br><span class="muted">test_high_amount_transfer_is_rejected_by_fraud_service_and_persisted</span></td><td>422 FRAUD_REJECTED, stored REJECTED_FRAUD, balances unchanged</td><td class="pass">as expected</td></tr>
+  <tr><td>Exactly 50,000 TRY<br><span class="muted">test_rule1_boundary_exactly_50000_is_approved</span></td><td>APPROVED (limit is “greater than”)</td><td class="pass">as expected</td></tr>
+  <tr><td>4th transfer within 60 s<br><span class="muted">test_velocity_burst_end_to_end</span></td><td>3 × 201, then 422 VELOCITY_LIMIT_EXCEEDED</td><td class="pass">as expected</td></tr>
+  <tr><td>Blacklisted / frozen account<br><span class="muted">test_rule3_… (4 cases)</span></td><td>REJECTED, BLACKLISTED_OR_FROZEN_ACCOUNT, risk 95</td><td class="pass">as expected</td></tr>
+  <tr><td>CREDIT step fails<br><span class="muted">test_real_credit_failure_is_compensated</span></td><td>503 CREDIT_FAILED_COMPENSATED, source balance restored</td><td class="pass">as expected</td></tr>
+  <tr><td>Fraud service down<br><span class="muted">test_fraud_service_down_means_no_transfer</span></td><td>503 FRAUD_SERVICE_UNAVAILABLE, no money moved</td><td class="pass">as expected</td></tr>
+  <tr><td>Service stopped behind gateway<br><span class="muted">test_stopped_service_gives_clean_503_while_other_routes_keep_working</span></td><td>503 for its routes, other routes 200</td><td class="pass">as expected</td></tr>
+  <tr><td>Concurrent withdrawals<br><span class="muted">test_concurrent_withdrawals_never_overdraw</span></td><td>balance never negative</td><td class="pass">as expected</td></tr>
+</table>
+<div class="write"><b>Write in your own words</b>Explain your test strategy (unit, integration, fraud rules, fault isolation) and what the results show. Add any manual tests you performed (UI, Swagger, deployed system).</div>
+
+<!-- ======================================================================= 11 -->
+<h2>11. Deployment</h2>
+<table>
+  <tr><th style="width:26%">Component</th><th style="width:30%">Platform</th><th>Public URL</th></tr>
+  <tr><td>API Gateway</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>Account Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>Transaction Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>Fraud-Checking Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>Databases</td><td>Neon.tech PostgreSQL: <code>account_db</code>, <code>transaction_db</code>, <code>fraud_db</code></td><td>(not public)</td></tr>
+  <tr><td>Web UI</td><td>GitHub Pages (<code>frontend/</code>, GitHub Actions)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+</table>
+<p class="muted">Configuration: <code>render.yaml</code> (Blueprint, 4 services), <code>.github/workflows/pages.yml</code>, <code>docker-compose.yml</code> (local: PostgreSQL 16 on port 5434).</p>
+<div class="write"><b>Write in your own words</b>Describe how you deployed the system and how each service is configured (environment variables, database URLs, shared internal key), plus any problems you met.</div>
+
+<!-- ======================================================================= 12 -->
+<h2>12. References</h2>
+<ol class="refs">
+  <li>[1] J. Lewis and M. Fowler, “Microservices: a definition of this new architectural term,” martinfowler.com, Mar. 25, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html</li>
+  <li>[2] S. Newman, <i>Building Microservices: Designing Fine-Grained Systems</i>, 2nd ed. Sebastopol, CA, USA: O’Reilly Media, 2021.</li>
+  <li>[3] C. Richardson, <i>Microservices Patterns: With Examples in Java</i>. Shelter Island, NY, USA: Manning Publications, 2018.</li>
+  <li>[4] H. Garcia-Molina and K. Salem, “Sagas,” in <i>Proc. ACM SIGMOD Int. Conf. Management of Data</i>, San Francisco, CA, USA, 1987, pp. 249–259.</li>
+  <li>[5] M. T. Nygard, <i>Release It! Design and Deploy Production-Ready Software</i>, 2nd ed. Raleigh, NC, USA: Pragmatic Bookshelf, 2018.</li>
+  <li>[6] N. Dragoni <i>et al.</i>, “Microservices: Yesterday, today, and tomorrow,” in <i>Present and Ulterior Software Engineering</i>, M. Mazzara and B. Meyer, Eds. Cham, Switzerland: Springer, 2017, pp. 195–216.</li>
+  <li>[7] FastAPI documentation. [Online]. Available: https://fastapi.tiangolo.com</li>
+  <li>[8] Render, “Blueprint YAML reference.” [Online]. Available: https://render.com/docs/blueprint-spec</li>
+</ol>
+<p class="muted">Keep only the references you actually cite; the numbering must match your in-text citations.</p>
+
+</body>
+</html>

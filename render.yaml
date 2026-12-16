@@ -1,0 +1,96 @@
+# Render Blueprint: the four microservices as four independent Docker web services.
+# Render dashboard -> New -> Blueprint -> pick this repository. See README.md, "Deployment".
+#
+# Databases: create ONE Neon project with three databases (account_db, transaction_db, fraud_db)
+# and paste each connection string when Render asks for the *_DATABASE_URL values.
+# Left empty, a service falls back to an ephemeral SQLite file (re-seeded on every restart).
+#
+# If Render appends a suffix to a service URL (name already taken), update the *_SERVICE_URL
+# variables of the transaction service and the gateway to the real URLs.
+
+envVarGroups:
+  - name: seng315-banking-shared
+    envVars:
+      - key: INTERNAL_API_KEY # shared service-to-service secret, generated once by Render
+        generateValue: true
+
+services:
+  - type: web
+    name: seng315-g1-account-service
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/account-service/Dockerfile
+    dockerContext: ./services/account-service
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - services/account-service/**
+    envVars:
+      - fromGroup: seng315-banking-shared
+      - key: ACCOUNT_DATABASE_URL
+        sync: false # Neon: postgresql://<user>:<password>@<host>/account_db?sslmode=require
+
+  - type: web
+    name: seng315-g1-fraud-service
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/fraud-service/Dockerfile
+    dockerContext: ./services/fraud-service
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - services/fraud-service/**
+    envVars:
+      - key: FRAUD_DATABASE_URL
+        sync: false # Neon: postgresql://<user>:<password>@<host>/fraud_db?sslmode=require
+
+  - type: web
+    name: seng315-g1-transaction-service
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/transaction-service/Dockerfile
+    dockerContext: ./services/transaction-service
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - services/transaction-service/**
+    envVars:
+      - fromGroup: seng315-banking-shared
+      - key: TRANSACTION_DATABASE_URL
+        sync: false # Neon: postgresql://<user>:<password>@<host>/transaction_db?sslmode=require
+      - key: ACCOUNT_SERVICE_URL
+        value: https://seng315-g1-account-service.onrender.com
+      - key: FRAUD_SERVICE_URL
+        value: https://seng315-g1-fraud-service.onrender.com
+      - key: HTTP_TIMEOUT_SECONDS
+        value: "30" # free instances can need ~30-50 s to wake up
+      - key: FAULT_INJECTION_ENABLED
+        value: "true" # enables the saga-compensation demo button
+
+  - type: web
+    name: seng315-g1-api-gateway
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/api-gateway/Dockerfile
+    dockerContext: ./services/api-gateway
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - services/api-gateway/**
+    envVars:
+      - key: ACCOUNT_SERVICE_URL
+        value: https://seng315-g1-account-service.onrender.com
+      - key: TRANSACTION_SERVICE_URL
+        value: https://seng315-g1-transaction-service.onrender.com
+      - key: FRAUD_SERVICE_URL
+        value: https://seng315-g1-fraud-service.onrender.com
+      - key: GATEWAY_TIMEOUT_SECONDS
+        value: "90"
+      - key: HEALTH_TIMEOUT_SECONDS
+        value: "8"
+      - key: CORS_ALLOW_ORIGINS
+        value: "*" # or restrict to https://<github-user>.github.io

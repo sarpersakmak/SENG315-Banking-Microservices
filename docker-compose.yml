@@ -1,0 +1,93 @@
+# Production-like local stack:
+#   PostgreSQL 16 (one database per service) + 4 independently built FastAPI containers + static UI.
+#
+#   docker compose up --build -d        UI: http://localhost:5501   Gateway: http://localhost:8000/docs
+#   docker compose stop fraud-service   -> watch the gateway isolate the failure (503 + DEGRADED status)
+#   docker compose down                 (add -v to also delete the database volume)
+#
+# Only the database is a startup dependency. The services do not wait for each other:
+# each one starts, scales and fails on its own, and calls the others per request.
+name: seng315-banking
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: banking_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-banking_admin_pw}
+      POSTGRES_DB: postgres
+    ports:
+      - "5434:5432" # 5432/6379 are used by another local project
+    volumes:
+      - banking-pgdata:/var/lib/postgresql/data
+      - ./init-dbs.sql:/docker-entrypoint-initdb.d/01-init-dbs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banking_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  account-service:
+    build: ./services/account-service
+    environment:
+      ACCOUNT_DATABASE_URL: postgresql+psycopg://account_svc:account_pw@postgres:5432/account_db
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  transaction-service:
+    build: ./services/transaction-service
+    environment:
+      TRANSACTION_DATABASE_URL: postgresql+psycopg://transaction_svc:transaction_pw@postgres:5432/transaction_db
+      ACCOUNT_SERVICE_URL: http://account-service:8001
+      FRAUD_SERVICE_URL: http://fraud-service:8003
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key}
+      FAULT_INJECTION_ENABLED: "true"
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  fraud-service:
+    build: ./services/fraud-service
+    environment:
+      FRAUD_DATABASE_URL: postgresql+psycopg://fraud_svc:fraud_pw@postgres:5432/fraud_db
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./services/api-gateway
+    environment:
+      ACCOUNT_SERVICE_URL: http://account-service:8001
+      TRANSACTION_SERVICE_URL: http://transaction-service:8002
+      FRAUD_SERVICE_URL: http://fraud-service:8003
+      # Browser-reachable addresses, used for the Swagger UI links in the frontend.
+      ACCOUNT_SERVICE_PUBLIC_URL: http://localhost:8001
+      TRANSACTION_SERVICE_PUBLIC_URL: http://localhost:8002
+      FRAUD_SERVICE_PUBLIC_URL: http://localhost:8003
+      CORS_ALLOW_ORIGINS: "*"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:stable-alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "5501:80"
+    restart: unless-stopped
+
+volumes:
+  banking-pgdata:

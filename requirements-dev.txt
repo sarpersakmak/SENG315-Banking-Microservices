@@ -1,0 +1,7 @@
+# Everything needed to run all four services locally, the test-suite and the docs build.
+-r services/account-service/requirements.txt
+-r services/transaction-service/requirements.txt
+-r services/fraud-service/requirements.txt
+-r services/api-gateway/requirements.txt
+pytest==9.2.0
+pypdf==7.4.0

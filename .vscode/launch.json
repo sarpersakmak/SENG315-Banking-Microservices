@@ -1,0 +1,74 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API Gateway :8000",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["api_gateway.main:app", "--app-dir", "services/api-gateway", "--port", "8000"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ACCOUNT_SERVICE_URL": "http://localhost:8001",
+        "TRANSACTION_SERVICE_URL": "http://localhost:8002",
+        "FRAUD_SERVICE_URL": "http://localhost:8003"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Account Service :8001",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["account_service.main:app", "--app-dir", "services/account-service", "--port", "8001"],
+      "cwd": "${workspaceFolder}",
+      "env": { "ACCOUNT_DATABASE_URL": "sqlite:///./.data/account.db" },
+      "justMyCode": true
+    },
+    {
+      "name": "Transaction Service :8002",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["transaction_service.main:app", "--app-dir", "services/transaction-service", "--port", "8002"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "TRANSACTION_DATABASE_URL": "sqlite:///./.data/transaction.db",
+        "ACCOUNT_SERVICE_URL": "http://localhost:8001",
+        "FRAUD_SERVICE_URL": "http://localhost:8003"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Fraud-Checking Service :8003",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["fraud_service.main:app", "--app-dir", "services/fraud-service", "--port", "8003"],
+      "cwd": "${workspaceFolder}",
+      "env": { "FRAUD_DATABASE_URL": "sqlite:///./.data/fraud.db" },
+      "justMyCode": true
+    },
+    {
+      "name": "Pytest: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v", "${file}"],
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    }
+  ],
+  "compounds": [
+    {
+      "name": "All 4 microservices (debug)",
+      "configurations": [
+        "Account Service :8001",
+        "Fraud-Checking Service :8003",
+        "Transaction Service :8002",
+        "API Gateway :8000"
+      ],
+      "stopAll": true
+    }
+  ]
+}

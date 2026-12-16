@@ -1,0 +1,41 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+  "python.analysis.extraPaths": [
+    "services/account-service",
+    "services/transaction-service",
+    "services/fraud-service",
+    "services/api-gateway",
+    "tests"
+  ],
+  "python.analysis.typeCheckingMode": "basic",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/.data": true
+  },
+  "[python]": {
+    "editor.rulers": [120]
+  },
+  "rest-client.environmentVariables": {
+    "$shared": {
+      "gateway": "http://localhost:8000",
+      "account": "http://localhost:8001",
+      "transaction": "http://localhost:8002",
+      "fraud": "http://localhost:8003"
+    },
+    "local": {},
+    "render": {
+      "gateway": "https://seng315-g1-api-gateway.onrender.com",
+      "account": "https://seng315-g1-account-service.onrender.com",
+      "transaction": "https://seng315-g1-transaction-service.onrender.com",
+      "fraud": "https://seng315-g1-fraud-service.onrender.com"
+    }
+  }
+}

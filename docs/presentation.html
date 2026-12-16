@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Group 1 · Homework III · Microservices Banking System (slides)</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+
+  :root {
+    --text: #0f172a; --text-2: #334155; --text-3: #64748b; --border: #e2e8f0; --soft: #f8fafc;
+    --accent: #1d4ed8; --accent-weak: #e0e9ff;
+    --gateway: #4f46e5; --transaction: #0284c7; --account: #0d9488; --fraud: #ea580c;
+    --good: #15803d; --bad: #b91c1c;
+    --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--text); background: #e5e7eb;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .slide {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    margin: 24px auto; padding: 52px 64px 56px; background: #fff;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, .12);
+    page-break-after: always; break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  @media print { body { background: #fff; } .slide { margin: 0; box-shadow: none; } }
+
+  .slide::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg, var(--gateway) 0 25%, var(--transaction) 25% 50%, var(--account) 50% 75%, var(--fraud) 75%); }
+
+  .kicker { margin: 0 0 6px; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 0; font-size: 44px; line-height: 1.1; letter-spacing: -.015em; }
+  h2 { margin: 0 0 26px; font-size: 34px; line-height: 1.15; letter-spacing: -.01em; }
+  h3 { margin: 0 0 10px; font-size: 20px; }
+  p, li { font-size: 19px; line-height: 1.45; color: var(--text-2); }
+  ul { margin: 0; padding-left: 22px; }
+  li { margin: 0 0 8px; }
+  li::marker { color: var(--accent); }
+  strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: .88em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .cite { color: var(--accent); font-weight: 600; }
+
+  .footer { position: absolute; left: 64px; right: 64px; bottom: 20px; display: flex; justify-content: space-between;
+            font-size: 13px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 10px; }
+
+  .cols { display: grid; gap: 36px; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cols-55 { grid-template-columns: 1.15fr .85fr; }
+
+  .card { border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; background: #fff; }
+  .card.soft { background: var(--soft); }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; }
+
+  /* code */
+  pre.code { margin: 0; padding: 16px 18px; font-family: var(--mono); font-size: 14.2px; line-height: 1.5;
+             background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+             border-radius: 10px; white-space: pre; overflow: hidden; color: #1e293b; }
+  .code .k { color: #7c3aed; font-weight: 600; }
+  .code .s { color: #047857; }
+  .code .c { color: #64748b; font-style: italic; }
+  .code .f { color: #1d4ed8; }
+  .code-title { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px;
+                font-size: 14px; font-weight: 700; color: var(--text-2); }
+  .code-title span { font-family: var(--mono); font-weight: 500; color: var(--text-3); font-size: 12.5px; }
+
+  /* title slide */
+  .title-slide { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; padding-top: 70px; }
+  .title-slide h1 { font-size: 54px; }
+  .subtitle { margin: 16px 0 34px; font-size: 22px; color: var(--text-2); }
+  .meta { border-collapse: collapse; font-size: 18px; }
+  .meta td { padding: 7px 18px 7px 0; vertical-align: top; color: var(--text-2); }
+  .meta td:first-child { color: var(--text-3); font-weight: 600; white-space: nowrap; }
+  .members { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .members li { margin: 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--soft); font-size: 18px; }
+  .members .id { display: block; font-family: var(--mono); font-size: 15px; color: var(--text-3); }
+  .members .role { display: block; font-size: 15px; color: var(--text-2); margin-top: 2px; }
+  .placeholder { background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+
+  /* overview */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+  .stat { border-radius: 14px; padding: 16px 20px; border: 1px solid var(--border); background: var(--soft); }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; }
+  .stat span { font-size: 15px; color: var(--text-3); }
+
+  /* contributions */
+  .person { border-top: 6px solid var(--c); }
+  .person h3 { font-size: 22px; margin-bottom: 2px; }
+  .person .sid { font-family: var(--mono); font-size: 14px; color: var(--text-3); }
+  .person .own { margin: 12px 0 12px; }
+  .person li { font-size: 16.5px; margin-bottom: 6px; }
+
+  /* pattern */
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .principle { border-radius: 12px; padding: 14px 18px; border: 1px solid var(--border); background: var(--soft); }
+  .principle b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .principle > span { font-size: 15.5px; color: var(--text-2); line-height: 1.4; display: block; }
+
+  /* routing table */
+  table.routes { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 16px; }
+  table.routes th { text-align: left; font-size: 13px; color: var(--text-3); padding: 6px 10px; border-bottom: 2px solid var(--border); }
+  table.routes td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  table.routes td:first-child { font-family: var(--mono); font-size: 14px; }
+
+  .shot { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, .08); }
+  .shot img { display: block; width: 100%; }
+  .caption { margin: 8px 0 0; font-size: 13.5px; color: var(--text-3); }
+
+  /* demo checklist */
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li { position: relative; padding: 8px 0 8px 40px; margin: 0; border-bottom: 1px solid var(--border); font-size: 17px; }
+  .checklist li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 20px; height: 20px; border: 2px solid var(--accent); border-radius: 5px; }
+  .checklist li b { color: var(--text); }
+  .checklist .t { float: right; font-family: var(--mono); font-size: 13px; color: var(--text-3); }
+
+  /* references */
+  .refs { margin: 0; padding-left: 0; list-style: none; }
+  .refs li { font-size: 14px; line-height: 1.4; margin-bottom: 6px; padding-left: 34px; text-indent: -34px; }
+</style>
+</head>
+<body>
+
+<!-- 1 ─────────────────────────────── Title -->
+<section class="slide">
+  <div class="title-slide">
+    <div>
+      <p class="kicker">SENG 315 · Software Architectures · Fall 2026</p>
+      <h1>Microservices Banking System</h1>
+      <p class="subtitle">Homework III: Architectural Patterns, Microservices</p>
+      <table class="meta">
+        <tr><td>Group</td><td><strong>Group 1</strong></td></tr>
+        <tr><td>Section</td><td><span class="placeholder">[Section Number]</span></td></tr>
+        <tr><td>Pattern</td><td>Microservices · API Gateway · Database-per-Service · Saga</td></tr>
+      </table>
+    </div>
+    <ul class="members">
+      <li><strong>Sarper Sakmak</strong><span class="id">14008175400</span><span class="role">Account Service, API Gateway &amp; Frontend UI</span></li>
+      <li><strong>Meriç Kılıç</strong><span class="id">10129195570</span><span class="role">Transaction Service &amp; Inter-Service Orchestration</span></li>
+      <li><strong>Zeynep Tuna Tosun</strong><span class="id">15658006168</span><span class="role">Fraud-Checking Service &amp; Validation/Testing</span></li>
+    </ul>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>1 / 9</span></div>
+</section>
+
+<!-- 2 ─────────────────────────────── Overview -->
+<section class="slide">
+  <p class="kicker">Project overview</p>
+  <h2>A bank whose accounts, transfers and fraud checks run independently</h2>
+  <div class="cols cols-2">
+    <div>
+      <h3>Purpose</h3>
+      <ul>
+        <li>Apply the <strong>Microservices</strong> pattern to a realistic banking domain</li>
+        <li>Each business capability is its own service, with its own database, and can be deployed on its own</li>
+        <li>Show the pattern's benefits <em>and</em> its costs: distributed transactions, partial failures</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Main functionalities</h3>
+      <ul>
+        <li>Open accounts (TR IBAN, validated T.C. Kimlik No), freeze/blacklist</li>
+        <li>Deposit, withdraw and <strong>transfer</strong> money between accounts</li>
+        <li>Every transfer is <strong>checked for fraud</strong> before money moves</li>
+        <li>History, fraud audit log and a live <strong>call trace</strong> of every hop</li>
+      </ul>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat" style="border-top:5px solid var(--gateway)"><b>4</b><span>independent services</span></div>
+    <div class="stat" style="border-top:5px solid var(--transaction)"><b>3</b><span>isolated databases</span></div>
+    <div class="stat" style="border-top:5px solid var(--fraud)"><b>4</b><span>fraud rules with risk scores</span></div>
+    <div class="stat" style="border-top:5px solid var(--account)"><b>1</b><span>public entry point (API Gateway)</span></div>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>2 / 9</span></div>
+</section>
+
+<!-- 3 ─────────────────────────────── Contributions -->
+<section class="slide">
+  <p class="kicker">Individual contributions</p>
+  <h2>One owner per service, as the pattern recommends</h2>
+  <div class="cols cols-3">
+    <div class="card person" style="--c: var(--account)">
+      <h3>Sarper Sakmak</h3><span class="sid">14008175400</span>
+      <p class="own"><span class="tag" style="background:var(--account)">Account Service</span> <span class="tag" style="background:var(--gateway)">API Gateway</span> <span class="tag" style="background:#64748b">Web UI</span></p>
+      <ul>
+        <li>Account model, balance ledger, IBAN and T.C. Kimlik No validation</li>
+        <li>Gateway routing, request IDs, 503 fault isolation, system status</li>
+        <li>Static web console with the call trace inspector</li>
+      </ul>
+    </div>
+    <div class="card person" style="--c: var(--transaction)">
+      <h3>Meriç Kılıç</h3><span class="sid">10129195570</span>
+      <p class="own"><span class="tag" style="background:var(--transaction)">Transaction Service</span></p>
+      <ul>
+        <li>Transfer saga orchestration over REST (async HTTP)</li>
+        <li>Compensating refund when a step fails</li>
+        <li>Deposit / withdrawal records and the stored <code>service_trace</code></li>
+      </ul>
+    </div>
+    <div class="card person" style="--c: var(--fraud)">
+      <h3>Zeynep Tuna Tosun</h3><span class="sid">15658006168</span>
+      <p class="own"><span class="tag" style="background:var(--fraud)">Fraud-Checking Service</span></p>
+      <ul>
+        <li>Rule engine: amount limit, velocity, blacklist, invalid amount</li>
+        <li>Fraud audit log of every decision</li>
+        <li>Validation of all services' behaviour</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>3 / 9</span></div>
+</section>
+
+<!-- 4 ─────────────────────────────── Pattern -->
+<section class="slide">
+  <p class="kicker">Architectural pattern</p>
+  <h2>Microservices: small services organised around business capabilities <span class="cite">[1]</span></h2>
+  <div class="cols cols-55">
+    <div class="principles">
+      <div class="principle"><b>Independent deployability</b><span>Each service is its own Docker image and Render web service; one can be redeployed without the others <span class="cite">[2]</span>.</span></div>
+      <div class="principle"><b>Database-per-service</b><span><code>account_db</code>, <code>transaction_db</code>, <code>fraud_db</code>: data is reached only through the owner's API <span class="cite">[3]</span>.</span></div>
+      <div class="principle"><b>Loose coupling</b><span>Services share HTTP/JSON contracts, never code or tables; the gateway hides the topology.</span></div>
+      <div class="principle"><b>Fault isolation</b><span>A failed service gives a clean 503 for its routes only; the rest keeps working <span class="cite">[5]</span>.</span></div>
+    </div>
+    <div class="card soft">
+      <h3>Why it fits banking</h3>
+      <ul>
+        <li>Fraud checks change often: the rule engine is redeployed alone</li>
+        <li>Account data stays isolated</li>
+        <li>Each team owns a service end to end</li>
+        <li>Price paid: no cross-service ACID transaction, so a transfer is a <strong>Saga</strong> with compensation <span class="cite">[3]</span>, <span class="cite">[4]</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>4 / 9</span></div>
+</section>
+
+<!-- 5 ─────────────────────────────── Architecture -->
+<section class="slide" style="padding-top: 40px;">
+  <p class="kicker">System architecture</p>
+  <h2 style="margin-bottom: 12px;">UI → API Gateway → services → isolated databases</h2>
+  <img src="assets/architecture.svg" alt="Architecture diagram" style="display:block; width: 880px; margin: 0 auto;">
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>5 / 9</span></div>
+</section>
+
+<!-- 6 ─────────────────────────────── Account + Gateway -->
+<section class="slide">
+  <p class="kicker">Implementation · Account Service &amp; API Gateway</p>
+  <h2>One entry point; a 503 instead of a crash</h2>
+  <div class="cols" style="grid-template-columns: 1.05fr .95fr; gap: 30px;">
+    <div>
+      <table class="routes">
+        <tr><th>Public route (gateway :8000)</th><th>Forwarded to</th></tr>
+        <tr><td>/api/accounts*</td><td>Account Service :8001</td></tr>
+        <tr><td>/api/transactions*</td><td>Transaction Service :8002</td></tr>
+        <tr><td>/api/fraud*</td><td>Fraud-Checking Service :8003</td></tr>
+        <tr><td>*/internal-*</td><td style="color:var(--bad); font-weight:600">never exposed (404)</td></tr>
+      </table>
+      <p class="code-title">API Gateway · reverse proxy <span>api_gateway/proxy.py (excerpt)</span></p>
+<pre class="code"><span class="k">try</span>:
+    upstream_response = <span class="k">await</span> request.app.state.http.<span class="f">request</span>(
+        request.method, target, content=body, headers=headers,
+        timeout=settings.proxy_timeout_seconds)
+<span class="k">except</span> httpx.TimeoutException:
+    <span class="k">return</span> <span class="f">service_unavailable</span>(
+        request, upstream, <span class="s">"UPSTREAM_TIMEOUT"</span>, ...)
+<span class="k">except</span> httpx.RequestError <span class="k">as</span> exc:
+    <span class="c"># service stopped: clean 503 naming it, other routes unaffected</span>
+    <span class="k">return</span> <span class="f">service_unavailable</span>(
+        request, upstream, <span class="s">"SERVICE_UNAVAILABLE"</span>, ...)</pre>
+    </div>
+    <div>
+      <div class="shot"><img src="assets/swagger-account.png" alt="Swagger UI of the Account Service"></div>
+      <p class="caption">Each service has its own Swagger UI (<code>:8001/docs</code>, <code>:8002/docs</code>, <code>:8003/docs</code>).</p>
+      <ul style="margin-top: 12px;">
+        <li style="font-size:16.5px">Account rows locked during balance changes (<code>SELECT … FOR UPDATE</code>)</li>
+        <li style="font-size:16.5px">Ledger entry per operation: a repeated reference never moves money twice</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>6 / 9</span></div>
+</section>
+
+<!-- 7 ─────────────────────────────── Transaction + Fraud -->
+<section class="slide">
+  <p class="kicker">Implementation · Transaction &amp; Fraud-Checking Services</p>
+  <h2>The transfer saga calls other services over REST</h2>
+  <div class="cols cols-2" style="gap: 28px;">
+    <div>
+      <p class="code-title">Transaction Service · saga orchestrator <span>orchestrator.py (excerpt)</span></p>
+<pre class="code"><span class="c"># Step 3: Fraud-Checking Service (fail-closed)</span>
+<span class="k">try</span>:
+    verdict = <span class="k">await</span> self._fraud.<span class="f">evaluate</span>(...)
+<span class="k">except</span> DownstreamUnavailableError <span class="k">as</span> exc:
+    <span class="k">return await</span> self.<span class="f">_unavailable</span>(tx, exc,
+        <span class="s">"Transfers are never executed without a fraud check."</span>)
+<span class="k">if</span> verdict.body.get(<span class="s">"decision"</span>) != <span class="s">"APPROVED"</span>:
+    <span class="k">return await</span> self.<span class="f">_finish</span>(tx, 422,
+        TransactionStatus.REJECTED_FRAUD, <span class="s">"FRAUD_REJECTED"</span>, ...)
+
+<span class="c"># Step 4: DEBIT source · Step 5: CREDIT destination</span>
+debit = <span class="k">await</span> self._accounts.<span class="f">adjust</span>(src, <span class="s">"DEBIT"</span>, amount, ref)
+credit_failure = <span class="k">await</span> self.<span class="f">_credit</span>(request, ref, ...)
+<span class="k">if</span> credit_failure <span class="k">is not</span> None:
+    <span class="k">return await</span> self.<span class="f">_compensate</span>(tx, request, credit_failure)</pre>
+    </div>
+    <div>
+      <p class="code-title">Fraud-Checking Service · rule engine <span>rules.py (excerpt)</span></p>
+<pre class="code" style="border-left-color: var(--fraud);"><span class="k">class</span> <span class="f">VelocityRule</span>(FraudRule):
+    code = <span class="s">"VELOCITY_LIMIT_EXCEEDED"</span>
+    risk_score = 85
+
+    <span class="k">def</span> <span class="f">check</span>(self, ctx):
+        <span class="k">if</span> ctx.recent_transfer_count >= self.max_transfers:
+            <span class="k">return</span> self.<span class="f">violation</span>(...)
+        <span class="k">return</span> None
+
+<span class="k">def</span> <span class="f">evaluate</span>(self, ctx) -> FraudVerdict:
+    violations = [v <span class="k">for</span> rule <span class="k">in</span> self.rules
+                  <span class="k">if</span> (v := rule.<span class="f">check</span>(ctx)) <span class="k">is not</span> None]
+    <span class="k">if</span> violations:
+        primary = max(violations, key=<span class="k">lambda</span> v: v.risk_score)
+        <span class="k">return</span> FraudVerdict(<span class="s">"REJECTED"</span>, primary.risk_score, ...)
+    <span class="k">return</span> FraudVerdict(<span class="s">"APPROVED"</span>, ...)</pre>
+    </div>
+  </div>
+  <p style="margin-top: 16px; font-size: 16.5px;">Rules: amount &gt; 50,000 TRY (risk 90) · ≥ 3 approved transfers in 60 s (85) · BLACKLISTED/FROZEN account (95) · amount ≤ 0 (100). Every decision is written to <code>fraud_db</code>.</p>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>7 / 9</span></div>
+</section>
+
+<!-- 8 ─────────────────────────────── Demo plan -->
+<section class="slide">
+  <p class="kicker">Live demo plan · about 3 minutes</p>
+  <h2>What we will show on the deployed system</h2>
+  <div class="cols cols-2" style="grid-template-columns: .95fr 1.05fr; gap: 30px;">
+    <ul class="checklist">
+      <li><b>GitHub Pages UI</b>: all four services UP in the status bar <span class="t">0:20</span></li>
+      <li><b>Independent Swagger UIs</b>: <code>/docs</code> of each service <span class="t">0:20</span></li>
+      <li><b>Database-per-service</b>: pills show <code>account_db</code> · <code>transaction_db</code> · <code>fraud_db</code>; three databases in Neon <span class="t">0:20</span></li>
+      <li><b>End-to-end transfer</b>: ₺1,250 Ayşe → Mehmet, seven hops in the trace inspector <span class="t">0:40</span></li>
+      <li><b>Fraud handling</b>: ₺60,000 and blacklisted account → 422 FRAUD_REJECTED, visible in the audit log <span class="t">0:40</span></li>
+      <li><b>Error handling</b>: simulated CREDIT failure → compensating refund; stopped fraud service → 503, no transfer <span class="t">0:40</span></li>
+    </ul>
+    <div>
+      <div class="shot"><img src="assets/ui-trace.png" alt="Call trace inspector of the web UI"></div>
+      <p class="caption">Call trace inspector: every inter-service hop of one transfer, with HTTP status and latency.</p>
+    </div>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>8 / 9</span></div>
+</section>
+
+<!-- 9 ─────────────────────────────── Conclusion -->
+<section class="slide">
+  <p class="kicker">Conclusion &amp; references</p>
+  <h2>What the pattern gave us, and what it cost</h2>
+  <div class="cols cols-2" style="gap: 40px;">
+    <div>
+      <ul>
+        <li><strong>Gained:</strong> independent deployment, isolated data, failures that stay local, clear ownership per member</li>
+        <li><strong>Paid:</strong> a transfer spans three services, so consistency needs a saga with compensation</li>
+        <li><strong>Paid:</strong> more moving parts: gateway, health checks, request IDs and traces to see what happened</li>
+        <li>The same four images run on a laptop (SQLite / PostgreSQL :5434) and in the cloud (Render + Neon)</li>
+      </ul>
+    </div>
+    <ol class="refs">
+      <li>[1] J. Lewis and M. Fowler, “Microservices: a definition of this new architectural term,” martinfowler.com, Mar. 2014.</li>
+      <li>[2] S. Newman, <i>Building Microservices: Designing Fine-Grained Systems</i>, 2nd ed. Sebastopol, CA, USA: O’Reilly Media, 2021.</li>
+      <li>[3] C. Richardson, <i>Microservices Patterns: With Examples in Java</i>. Shelter Island, NY, USA: Manning, 2018.</li>
+      <li>[4] H. Garcia-Molina and K. Salem, “Sagas,” in <i>Proc. ACM SIGMOD Int. Conf. Management of Data</i>, 1987, pp. 249–259.</li>
+      <li>[5] M. T. Nygard, <i>Release It! Design and Deploy Production-Ready Software</i>, 2nd ed. Raleigh, NC, USA: Pragmatic Bookshelf, 2018.</li>
+    </ol>
+  </div>
+  <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>9 / 9</span></div>
+</section>
+
+</body>
+</html>
