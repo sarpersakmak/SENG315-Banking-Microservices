@@ -117,6 +117,8 @@
   .checklist .t { float: right; font-family: var(--mono); font-size: 13px; color: var(--text-3); }
 
   /* references */
+  .callout { border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 10px; padding: 18px 20px; background: #f8fafc; font-size: 17px; line-height: 1.5; }
+  .refs.compact li { font-size: 14px; line-height: 1.36; margin-bottom: 5px; }
   .refs { margin: 0; padding-left: 0; list-style: none; }
   .refs li { font-size: 14px; line-height: 1.4; margin-bottom: 6px; padding-left: 34px; text-indent: -34px; }
 </style>
@@ -332,20 +334,19 @@ credit_failure = <span class="k">await</span> self.<span class="f">_credit</span
 
 <!-- 8 ─────────────────────────────── Demo plan -->
 <section class="slide">
-  <p class="kicker">Live demo plan · about 3 minutes</p>
-  <h2>What we will show on the deployed system</h2>
-  <div class="cols cols-2" style="grid-template-columns: .95fr 1.05fr; gap: 30px;">
+  <p class="kicker">Live demo · switching to the deployed application</p>
+  <h2>Live on GitHub Pages + Render + Neon</h2>
+  <div class="cols cols-2" style="grid-template-columns: 1.25fr .75fr; gap: 34px;">
     <ul class="checklist">
-      <li><b>GitHub Pages UI</b>: all four services UP in the status bar <span class="t">0:20</span></li>
-      <li><b>Independent Swagger UIs</b>: <code>/docs</code> of each service <span class="t">0:20</span></li>
-      <li><b>Database-per-service</b>: pills show <code>account_db</code> · <code>transaction_db</code> · <code>fraud_db</code>; three databases in Neon <span class="t">0:20</span></li>
-      <li><b>End-to-end transfer</b>: ₺1,250 Ayşe → Mehmet, seven hops in the trace inspector <span class="t">0:40</span></li>
-      <li><b>Fraud handling</b>: ₺60,000 and blacklisted account → 422 FRAUD_REJECTED, visible in the audit log <span class="t">0:40</span></li>
-      <li><b>Error handling</b>: simulated CREDIT failure → compensating refund; stopped fraud service → 503, no transfer <span class="t">0:40</span></li>
+      <li><b>User interface</b>: open a new account, then send money from it in the web UI <span class="t">0:50</span></li>
+      <li><b>Architectural components</b>: four independently deployed services, each UP with its own database and Swagger UI <span class="t">0:30</span></li>
+      <li><b>Pattern demonstration</b>: the Transaction Service calls the Account and Fraud-Checking services over REST through the gateway <span class="t">0:30</span></li>
+      <li><b>End-to-end operation</b>: one transfer followed hop by hop in the call trace inspector, balances updated <span class="t">0:40</span></li>
+      <li><b>Error handling</b>: invalid national ID → 422 VALIDATION_ERROR; ₺60,000 transfer → 422 FRAUD_REJECTED; failed CREDIT → compensating refund <span class="t">0:50</span></li>
     </ul>
-    <div>
-      <div class="shot"><img src="assets/ui-trace.png" alt="Call trace inspector of the web UI"></div>
-      <p class="caption">Call trace inspector: every inter-service hop of one transfer, with HTTP status and latency.</p>
+    <div class="callout" style="align-self: center;">
+      <p style="margin: 0 0 10px;"><b>Web UI</b><br><code style="font-size: 15px;">sarpersakmak.github.io/SENG315-Banking-Microservices</code></p>
+      <p style="margin: 0;"><b>API Gateway</b><br><code style="font-size: 15px;">seng315-g1-api-gateway.onrender.com</code></p>
     </div>
   </div>
   <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>8 / 9</span></div>
@@ -364,12 +365,16 @@ credit_failure = <span class="k">await</span> self.<span class="f">_credit</span
         <li>The same four images run on a laptop (SQLite / PostgreSQL :5434) and in the cloud (Render + Neon)</li>
       </ul>
     </div>
-    <ol class="refs">
+    <ol class="refs compact">
       <li>[1] J. Lewis and M. Fowler, “Microservices: a definition of this new architectural term,” martinfowler.com, Mar. 2014.</li>
       <li>[2] S. Newman, <i>Building Microservices: Designing Fine-Grained Systems</i>, 2nd ed. Sebastopol, CA, USA: O’Reilly Media, 2021.</li>
       <li>[3] C. Richardson, <i>Microservices Patterns: With Examples in Java</i>. Shelter Island, NY, USA: Manning, 2018.</li>
       <li>[4] H. Garcia-Molina and K. Salem, “Sagas,” in <i>Proc. ACM SIGMOD Int. Conf. Management of Data</i>, 1987, pp. 249–259.</li>
       <li>[5] M. T. Nygard, <i>Release It! Design and Deploy Production-Ready Software</i>, 2nd ed. Raleigh, NC, USA: Pragmatic Bookshelf, 2018.</li>
+      <li>[6] FastAPI, Pydantic and Uvicorn documentation. fastapi.tiangolo.com · docs.pydantic.dev · uvicorn.org</li>
+      <li>[7] SQLAlchemy 2.1 and HTTPX documentation. docs.sqlalchemy.org · python-httpx.org</li>
+      <li>[8] PostgreSQL 16 and Neon documentation. postgresql.org/docs · neon.com/docs</li>
+      <li>[9] Docker, Render and GitHub Pages documentation. docs.docker.com · render.com/docs · docs.github.com/pages</li>
     </ol>
   </div>
   <div class="footer"><span>SENG 315 · Homework III · Group 1</span><span>9 / 9</span></div>
