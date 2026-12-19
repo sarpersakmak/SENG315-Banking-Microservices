@@ -12,6 +12,19 @@ them only through an **API Gateway**.
 | Fraud-Checking Service | 8003 | `fraud_db`: fraud audit log | http://localhost:8003/docs |
 | Web UI (static) | 5501 | (none) talks only to the gateway | http://localhost:5501 |
 
+**Live deployment**
+
+| Component | URL |
+|---|---|
+| Web UI (GitHub Pages) | https://sarpersakmak.github.io/SENG315-Banking-Microservices/ |
+| API Gateway (Render) | https://seng315-g1-api-gateway.onrender.com ([status](https://seng315-g1-api-gateway.onrender.com/api/system/status), [Swagger](https://seng315-g1-api-gateway.onrender.com/docs)) |
+| Account Service (Render) | https://seng315-g1-account-service.onrender.com/docs |
+| Transaction Service (Render) | https://seng315-g1-transaction-service.onrender.com/docs |
+| Fraud-Checking Service (Render) | https://seng315-g1-fraud-service.onrender.com/docs |
+
+The services run on Render's free plan and sleep after 15 minutes without traffic, so the first request can take up to
+a minute. Each service uses its own Neon.tech PostgreSQL database (`account_db`, `transaction_db`, `fraud_db`).
+
 Locally, PostgreSQL runs on **5434**. Ports 5432 and 6379 are deliberately left alone, because another local
 project uses them.
 

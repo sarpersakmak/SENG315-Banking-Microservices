@@ -278,12 +278,12 @@ The tests start all four services in-process and connect them with an in-memory 
 <h2>11. Deployment</h2>
 <table>
   <tr><th style="width:26%">Component</th><th style="width:30%">Platform</th><th>Public URL</th></tr>
-  <tr><td>API Gateway</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
-  <tr><td>Account Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
-  <tr><td>Transaction Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
-  <tr><td>Fraud-Checking Service</td><td>Render web service (Docker, free)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>API Gateway</td><td>Render web service (Docker, free)</td><td><code>https://seng315-g1-api-gateway.onrender.com</code></td></tr>
+  <tr><td>Account Service</td><td>Render web service (Docker, free)</td><td><code>https://seng315-g1-account-service.onrender.com</code></td></tr>
+  <tr><td>Transaction Service</td><td>Render web service (Docker, free)</td><td><code>https://seng315-g1-transaction-service.onrender.com</code></td></tr>
+  <tr><td>Fraud-Checking Service</td><td>Render web service (Docker, free)</td><td><code>https://seng315-g1-fraud-service.onrender.com</code></td></tr>
   <tr><td>Databases</td><td>Neon.tech PostgreSQL: <code>account_db</code>, <code>transaction_db</code>, <code>fraud_db</code></td><td>(not public)</td></tr>
-  <tr><td>Web UI</td><td>GitHub Pages (<code>frontend/</code>, GitHub Actions)</td><td><span class="placeholder">[INSERT PUBLIC DEPLOYED URLS HERE]</span></td></tr>
+  <tr><td>Web UI</td><td>GitHub Pages (<code>frontend/</code>, GitHub Actions)</td><td><code>https://sarpersakmak.github.io/SENG315-Banking-Microservices/</code></td></tr>
 </table>
 <p class="muted">Configuration: <code>render.yaml</code> (Blueprint, 4 services), <code>.github/workflows/pages.yml</code>, <code>docker-compose.yml</code> (local: PostgreSQL 16 on port 5434).</p>
 <div class="write"><b>Write in your own words</b>Describe how you deployed the system and how each service is configured (environment variables, database URLs, shared internal key), plus any problems you met.</div>
