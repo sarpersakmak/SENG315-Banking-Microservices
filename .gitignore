@@ -45,3 +45,10 @@ docs/.build/
 
 # --- Private drafts: never pushed to the public repository ------------------
 docs/drafts/
+
+# --- Report and presentation: submitted on the LMS, not kept in the repository
+docs/report.html
+docs/presentation.html
+docs/build-pdfs.ps1
+Group-1_Homework_III_Report.pdf
+Group-1_Homework_III_Presentation.pdf

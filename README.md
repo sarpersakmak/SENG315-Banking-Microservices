@@ -55,7 +55,7 @@ services/
   api-gateway/           api_gateway/       (reverse proxy, health aggregation)
 frontend/                index.html, css/, js/   static UI, no build step
 tests/                   pytest suite (all four services wired together in-process)
-docs/                    report scaffold, presentation, architecture diagram, PDF build script
+docs/assets/             architecture diagram and UI screenshots
 docker-compose.yml       PostgreSQL 16 (:5434) + the four services + the UI
 init-dbs.sql             three databases, one owner role per service
 render.yaml              Render Blueprint (four Docker web services)
@@ -111,10 +111,10 @@ transfer saga end to end, compensation, fail-closed behaviour and gateway routin
 
 | # | Owner | Balance | Status | Used for |
 |---|---|---|---|---|
-| 1 | Ayşe Yılmaz | 25,000 TRY | ACTIVE | normal transfer |
-| 2 | Mehmet Demir | 10,000 TRY | ACTIVE | velocity burst, insufficient funds |
-| 3 | Elif Kaya | 150,000 TRY | ACTIVE | amount > 50,000 rule, saga compensation |
-| 4 | Can Öztürk | 7,500 TRY | BLACKLISTED | blacklist rule |
+| 1 | Deniz Cantürk | 25,000 TRY | ACTIVE | normal transfer |
+| 2 | Alperen Sarıerikli | 10,000 TRY | ACTIVE | velocity burst, insufficient funds |
+| 3 | Elif Kurtaran Özbudak | 150,000 TRY | ACTIVE | amount > 50,000 rule, saga compensation |
+| 4 | Elif Ünal Çayır | 7,500 TRY | BLACKLISTED | blacklist rule |
 
 The UI's *Demo scenarios* list runs each case with one click.
 
@@ -197,4 +197,3 @@ Every error uses the same JSON shape: `{error_code, message, service, request_id
 
 - **OneDrive:** the project lives in a synced folder. `.venv`, `.data` and the caches are git-ignored. Pausing
   OneDrive sync while developing avoids file-lock warnings from SQLite.
-- `docs/build-pdfs.ps1` renders `docs/report.html` and `docs/presentation.html` to PDF with headless Microsoft Edge.

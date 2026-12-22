@@ -23,12 +23,12 @@ class DemoAccount:
 
 
 DEMO_ACCOUNTS = (
-    DemoAccount("1000000000000001", "Ayşe Yılmaz", "10000000146", Decimal("25000.00"), AccountStatus.ACTIVE),
-    DemoAccount("1000000000000002", "Mehmet Demir", "21504087366", Decimal("10000.00"), AccountStatus.ACTIVE),
+    DemoAccount("1000000000000001", "Deniz Cantürk", "10000000146", Decimal("25000.00"), AccountStatus.ACTIVE),
+    DemoAccount("1000000000000002", "Alperen Sarıerikli", "21504087366", Decimal("10000.00"), AccountStatus.ACTIVE),
     # High-value customer: lets the demo trigger the "> 50,000 TRY" fraud rule.
-    DemoAccount("1000000000000003", "Elif Kaya", "34820176584", Decimal("150000.00"), AccountStatus.ACTIVE),
+    DemoAccount("1000000000000003", "Elif Kurtaran Özbudak", "34820176584", Decimal("150000.00"), AccountStatus.ACTIVE),
     # Blacklisted customer: any transfer touching this account is rejected by the Fraud Service.
-    DemoAccount("1000000000000004", "Can Öztürk", "58371029410", Decimal("7500.00"), AccountStatus.BLACKLISTED),
+    DemoAccount("1000000000000004", "Elif Ünal Çayır", "58371029410", Decimal("7500.00"), AccountStatus.BLACKLISTED),
 )
 
 

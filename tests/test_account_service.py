@@ -27,7 +27,7 @@ async def test_health_reports_database_up(system):
 
 async def test_demo_accounts_are_seeded_on_first_startup(system):
     accounts = (await system.accounts.get("/api/accounts")).json()
-    assert [a["owner_name"] for a in accounts] == ["Ayşe Yılmaz", "Mehmet Demir", "Elif Kaya", "Can Öztürk"]
+    assert [a["owner_name"] for a in accounts] == ["Deniz Cantürk", "Alperen Sarıerikli", "Elif Kurtaran Özbudak", "Elif Ünal Çayır"]
     assert [a["balance"] for a in accounts] == ["25000.00", "10000.00", "150000.00", "7500.00"]
     assert [a["status"] for a in accounts] == ["ACTIVE", "ACTIVE", "ACTIVE", "BLACKLISTED"]
     assert all(is_valid_iban(a["account_number"]) for a in accounts)

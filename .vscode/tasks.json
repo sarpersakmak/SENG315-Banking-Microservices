@@ -43,13 +43,6 @@
       "command": "docker",
       "args": ["compose", "down"],
       "problemMatcher": []
-    },
-    {
-      "label": "Docs: build report + presentation PDFs",
-      "type": "process",
-      "command": "powershell.exe",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\docs\\build-pdfs.ps1"],
-      "problemMatcher": []
     }
   ]
 }
